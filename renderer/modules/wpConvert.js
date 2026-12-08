@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { generate404Php } = require(path.join(__dirname, "wp404.js"));
 
 const MAX_CONCURRENT = 4;
 
@@ -82,6 +83,15 @@ async function convertToWp(filePaths) {
     }
 
     await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENT, filePaths.length) }, worker));
+
+    // Añade un 404.php si el proyecto no trae uno propio
+    const has404 = filePaths.some(f => path.basename(f) === "404.php");
+    if (!has404) {
+        const out404 = path.join(tempDir, "404.php");
+        await fs.promises.writeFile(out404, generate404Php(), "utf-8");
+        results.push({ src: null, out: out404, name: "404.php" });
+    }
+
     return { files: results, tempDir };
 }
 

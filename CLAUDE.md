@@ -62,6 +62,15 @@ estilos `#wpcf7cpcnf`). Tipos: text/email/tel/textarea/radio/checkbox/select/add
 (YubinBango: `p-postal-code`/`p-region`/… + span `p-country-name`)/file. DTX (post title o
 taxonomy+slug). Privacy (`.p-form__privacy`) se deja intacta; `c-fontB` solo si ya estaba.
 
+## Página 404 (WP)
+Tanto "convertir a WordPress" (`wpConvert.js`) como "crear tema WP" (`wpThemeCreator.js`)
+generan un **`404.php`** autocontenido (markup + `<style>` en el mismo archivo, japonés, link a
+トップページ) desde `renderer/modules/wp404.js`; si el proyecto fuente ya trae su propio
+`404.php`, no se sobrescribe. El `functions.php` generado **ya no redirige** los 404 a home:
+`show_404_page()` (hook `template_redirect`) marca `set_404()` + `status_header(404)` para
+adjuntos, archivos de autor y `?author=N`, así que esos casos muestran el `404.php`.
+`wp-template/404.php` es la copia de referencia (regenerar con `wp404.js` si se cambia).
+
 ## Parte 2 — export JSON + plugin de WordPress (hecho)
 En el resultado del convertidor: **"JSON を書き出す"** (export) y **"WordPress プラグインを
 ダウンロード"** (abre `…/releases/latest/download/engineer-cf7-importer.zip`).

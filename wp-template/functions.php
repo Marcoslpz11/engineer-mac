@@ -126,15 +126,19 @@ function custom_pagination() {
 }
 
 
-/* リダイレクト */
-function redirect404() {
-    global $wp_query;
-    if ( is_404() || is_attachment() || is_author() ) {
-              wp_redirect( home_url(), 301 );
-              exit;
+/* 存在しないURL・公開しないページは404ページ（404.php）を表示 */
+function show_404_page() {
+    if ( is_admin() ) {
+        return;
+    }
+    if ( is_attachment() || is_author() || isset( $_REQUEST['author'] ) ) {
+        global $wp_query;
+        $wp_query->set_404();
+        status_header( 404 );
+        nocache_headers();
     }
 }
-add_action( 'wp', 'redirect404' );
+add_action( 'template_redirect', 'show_404_page' );
 
 
 /* レスポンシブイメージ無効 */

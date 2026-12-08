@@ -1,5 +1,6 @@
 const fs   = require('fs');
 const path = require('path');
+const { generate404Php } = require(path.join(__dirname, 'wp404.js'));
 const os   = require('os');
 
 // Reutilizamos las mismas transformaciones del wpConvert existente
@@ -298,15 +299,19 @@ function custom_pagination() {
 }
 
 
-/* リダイレクト */
-function redirect404() {
-    global $wp_query;
-    if ( is_404() || is_attachment() || is_author() ) {
-              wp_redirect( home_url(), 301 );
-              exit;
+/* 存在しないURL・公開しないページは404ページ（404.php）を表示 */
+function show_404_page() {
+    if ( is_admin() ) {
+        return;
+    }
+    if ( is_attachment() || is_author() || isset( $_REQUEST['author'] ) ) {
+        global $wp_query;
+        $wp_query->set_404();
+        status_header( 404 );
+        nocache_headers();
     }
 }
-add_action( 'wp', 'redirect404' );
+add_action( 'template_redirect', 'show_404_page' );
 
 
 /* レスポンシブイメージ無効 */
@@ -452,20 +457,6 @@ function restrict_rest_api_user_endpoint( $response, $handler, $request ) {
     return $response;
 }
 add_filter( 'rest_pre_dispatch', 'restrict_rest_api_user_endpoint', 10, 3 );
-
-/**
- * author=N のリクエストがあった場合に404ページを返す
- */
-if (!is_admin()) {
-    if (isset($_REQUEST['author']) || is_author()) {
-        wp_die(
-            'アクセス権限がありません。',
-            'エラー',
-            array('response' => 404)
-        );
-        exit;
-    }
-}
 
 /**
  * すべてのWordPressフィードを無効化し、404ページへリダイレクトする
@@ -644,6 +635,16 @@ async function createWpTheme({ srcDir, destDir, themeName, archiveTypes, postalP
         'utf-8'
     );
     results.push('functions.php');
+
+    // Generar 404.php (si el proyecto fuente no trae uno propio)
+    if (!phpFiles.includes('404.php')) {
+        await fs.promises.writeFile(
+            path.join(projectPath, '404.php'),
+            generate404Php(),
+            'utf-8'
+        );
+        results.push('404.php');
+    }
 
     // Generar style.css
     await fs.promises.writeFile(
