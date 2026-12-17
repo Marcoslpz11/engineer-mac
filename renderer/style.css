@@ -314,6 +314,40 @@ body .bg-shape3 {
 	box-shadow: none;
   }
 
+  /* === Drop zone (arrastrar y soltar) === */
+  .dropZone {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin: 14px 0 16px;
+	padding: 26px 18px;
+	border: 2px dashed #bcd0e4;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.55);
+	color: #5b7391;
+	font-size: 13px;
+	font-weight: 600;
+	text-align: center;
+	transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  /* Los hijos no reciben eventos: si no, dragleave salta al pasar sobre ellos */
+  .dropZone * {
+	pointer-events: none;
+  }
+
+  .dropZone__icon {
+	font-size: 18px;
+	opacity: 0.65;
+  }
+
+  .dropZone.dragover {
+	border-color: #2980b9;
+	background: rgba(41, 128, 185, 0.08);
+	color: #1b5e8c;
+  }
+
   /* === Inputs === */
   .tabContent input[type="number"],
   .tabContent input[type="text"] {

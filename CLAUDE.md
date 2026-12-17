@@ -35,6 +35,18 @@ de una versión a la siguiente; el primer install de una build se hace a mano.
 - Secrets de Apple en GitHub Actions: `APPLE_ID`, `APPLE_TEAM_ID`,
   `APPLE_APP_SPECIFIC_PASSWORD`, `CSC_LINK`, `CSC_KEY_PASSWORD`.
 
+## Drag & drop (pestaña WebP)
+Zona `#webpDropZone` en la pestaña WebP: acepta imágenes sueltas y carpetas (las expande con
+`readDirImages`, recursivo, .jpg/.jpeg/.png). Botón y drop comparten
+`applyWebpSelection()` en `renderer.js`.
+- La ruta del archivo soltado se pide a `electronAPI.getDroppedPath(file)` (`preload.js`), que
+  usa `webUtils.getPathForFile` si existe (Electron ≥ 29) y si no cae a `File.path`. Así el
+  drop sigue funcionando al subir de Electron 25, donde `File.path` ya no existe (eliminado
+  en la v32). No volver a leer `file.path` directo en el renderer.
+- `window` cancela `dragover`/`drop` para que soltar fuera de la zona no haga navegar la
+  ventana al archivo. Los hijos de la zona llevan `pointer-events: none` (si no, `dragleave`
+  salta al pasar el cursor por encima del texto).
+
 ## Reporte de errores (pestaña エラー報告)
 La app envía el reporte a un **Cloudflare Worker** (`error-report-worker/`) que crea un
 **issue** en el repo (label `error-report`). El token de GitHub vive en el Worker, no en la

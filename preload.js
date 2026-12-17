@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 contextBridge.exposeInMainWorld("electronAPI", {
     selectFilesOrFolder: (type) => ipcRenderer.invoke("select-files-or-folder", type),
@@ -19,6 +19,16 @@ contextBridge.exposeInMainWorld("electronAPI", {
     submitErrorReport: (data) => ipcRenderer.invoke("submit-error-report", data),
     saveJsonFile: (defaultName, content) => ipcRenderer.invoke("save-json-file", { defaultName, content }),
     openPluginDownload: () => ipcRenderer.invoke("open-plugin-download"),
+
+    // Ruta real de un archivo soltado en la ventana (drag & drop).
+    // Electron >= 32 eliminó File.path; webUtils es la vía oficial y solo
+    // existe desde la 29, de ahí el fallback.
+    getDroppedPath: (file) => {
+        if (webUtils && typeof webUtils.getPathForFile === "function") {
+            return webUtils.getPathForFile(file);
+        }
+        return file.path || "";
+    },
 
     // Actualizaciones
     updater: {

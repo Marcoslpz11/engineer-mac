@@ -86,6 +86,8 @@ const translations = {
         "webp.selectBtn":   "Select folder",
         "webp.convertBtn":  "Convert to WebP",
         "webp.downloadBtn": "Download WebP",
+        "webp.dropHint":    "Drag images or a folder here",
+        "webp.dropIgnored": " ({n} file(s) ignored)",
 
         "minify.title":       "Minify Files",
         "minify.minifyBtn":   "Minify",
@@ -257,6 +259,8 @@ const translations = {
         "webp.selectBtn":   "フォルダを選択",
         "webp.convertBtn":  "WebPに変換",
         "webp.downloadBtn": "WebPをダウンロード",
+        "webp.dropHint":    "画像またはフォルダをここにドラッグ",
+        "webp.dropIgnored": "（{n}件は対象外）",
 
         "minify.title":       "ファイル圧縮",
         "minify.minifyBtn":   "圧縮する",

@@ -109,6 +109,20 @@ function formatBytes(bytes) {
 // Funciones WebP
 // ========================
 
+// Deja la pestaña lista con una selección nueva (viene del botón o del drop)
+async function applyWebpSelection({ folder = "", files = [], info }) {
+    selectedFolder = folder;
+    selectedFiles = files;
+    selectedInfo.textContent = info;
+
+    convertedFiles = [];
+    statusText.textContent = "";
+    convertBtn.disabled = false;
+    downloadBtn.disabled = true;
+
+    await updateWebPPreview();
+}
+
 // Selección de archivos o carpeta
 selectBtn.addEventListener("click", async () => {
     try {
@@ -117,23 +131,85 @@ selectBtn.addEventListener("click", async () => {
 
         const isFolder = await window.electronAPI.isDirectory(result[0]);
         if (isFolder) {
-            selectedFolder = result[0];
-            selectedFiles = [];
-            selectedInfo.textContent = t("common.folderSelected") + result[0];
+            await applyWebpSelection({
+                folder: result[0],
+                info: t("common.folderSelected") + result[0]
+            });
         } else {
-            selectedFiles = result;
-            selectedFolder = "";
-            selectedInfo.textContent = result.length === 1
-                ? t("common.fileSelected") + result[0]
-                : result.length + t("common.filesSelected");
+            await applyWebpSelection({
+                files: result,
+                info: result.length === 1
+                    ? t("common.fileSelected") + result[0]
+                    : result.length + t("common.filesSelected")
+            });
+        }
+    } catch (err) {
+        statusText.textContent = t("common.errorSelect") + err.message;
+        console.error(err);
+    }
+});
+
+// ---- Arrastrar y soltar ----
+// Las carpetas se expanden aquí mismo (readDirImages), así la conversión
+// recibe siempre una lista de archivos y no hace falta modo "carpeta".
+const webpDropZone = document.getElementById("webpDropZone");
+const RE_IMAGE = /\.(jpe?g|png)$/i;
+
+// Soltar algo fuera de la zona no debe hacer que la ventana navegue al archivo
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => e.preventDefault());
+
+webpDropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    webpDropZone.classList.add("dragover");
+});
+webpDropZone.addEventListener("dragleave", () => webpDropZone.classList.remove("dragover"));
+
+webpDropZone.addEventListener("drop", async e => {
+    e.preventDefault();
+    webpDropZone.classList.remove("dragover");
+
+    const dropped = Array.from(e.dataTransfer.files)
+        .map(f => window.electronAPI.getDroppedPath(f))
+        .filter(Boolean);
+    if (!dropped.length) return;
+
+    try {
+        statusText.textContent = "";
+        const images = [];
+        let ignored = 0;
+        let folders = 0;
+        let lastFolder = "";
+
+        for (const p of dropped) {
+            if (await window.electronAPI.isDirectory(p)) {
+                folders++;
+                lastFolder = p;
+                images.push(...await window.electronAPI.readDirImages(p));
+            } else if (RE_IMAGE.test(p)) {
+                images.push(p);
+            } else {
+                ignored++;
+            }
         }
 
-        convertedFiles = [];
-        statusText.textContent = "";
-        convertBtn.disabled = false;
-        downloadBtn.disabled = true;
+        const unique = [...new Set(images)];
+        if (!unique.length) {
+            statusText.textContent = t("webp.noImages");
+            return;
+        }
 
-        await updateWebPPreview();
+        const info = (folders === 1 && dropped.length === 1)
+            ? t("common.folderSelected") + lastFolder
+            : (unique.length === 1
+                ? t("common.fileSelected") + unique[0]
+                : unique.length + t("common.filesSelected"));
+
+        await applyWebpSelection({ files: unique, info });
+
+        if (ignored) {
+            statusText.textContent = t("webp.dropIgnored").replace("{n}", ignored).trim();
+        }
     } catch (err) {
         statusText.textContent = t("common.errorSelect") + err.message;
         console.error(err);
