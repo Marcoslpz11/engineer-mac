@@ -154,5 +154,9 @@ release de la app, no del plugin.
 - Avisos de CF7 esperables: Multi-Step confirm marca "Invalid mailbox syntax" en
   `[your-email]` (allí es `[multiform]`); Confirm Plus marca "Unsafe email config" en el
   mail 2 si la web no tiene reCAPTCHA/Turnstile/Akismet.
+- Confirm Plus: casilla «送信後に完了ページへ遷移するJSを表示する» en el paso 1
+  (`#cf7CpRedirect`) que muestra el JS de redirección a la página de complete, con la URL
+  editable. Es un snippet **para copiar al tema**, NO va en el JSON: el plugin solo crea los
+  forms. Confirm Plus no cambia de página al enviar, de ahí que haga falta.
 - Probar el plugin sin PHP local: WordPress Playground CLI (`@wp-playground/cli`, necesita
   Node ≥ 24 → `npx -p node@24 -p @wp-playground/cli …`).

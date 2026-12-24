@@ -277,6 +277,28 @@
           <input type="text" id="cf7CompleteUrl" placeholder="/contact/complete/">
         </div>
       </div>
+      <div id="cf7ConfirmplusOpts" class="hidden">
+        <div class="form-group">
+          <label class="cf7-dtx-toggle">
+            <input type="checkbox" id="cf7CpRedirect">
+            <span data-i18n="cf7.cpRedirect">Mostrar el JS para ir a la página de complete al enviar</span>
+          </label>
+          <div id="cf7CpRedirectBlock" class="hidden">
+            <div class="form-group cf7-cp-path">
+              <span class="form-label" data-i18n="cf7.cpRedirectUrl">URL de la página de complete</span>
+              <input type="text" id="cf7CpRedirectUrl" value="/complete">
+            </div>
+            <p class="form-hint" data-i18n="cf7.cpRedirectHint">Confirm Plus no cambia de página al enviar. Pega este JS en el archivo JS del tema que se carga en la página del formulario (p.ej. assets/js/script.js), o dentro de un &lt;script&gt; en footer.php.</p>
+            <div class="cf7-output-block">
+              <div class="cf7-output-head">
+                <span data-i18n="cf7.cpRedirectCode">JS (ir a complete al enviar)</span>
+                <button class="cf7-copy-btn" data-target="cf7CpRedirectCode" data-i18n="cf7.copy">Copy</button>
+              </div>
+              <textarea id="cf7CpRedirectCode" class="cf7-output" rows="16" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="form-group">
         <span class="form-label" data-i18n="cf7.pasteHtml">Static form HTML</span>
         <textarea id="cf7Html" rows="10" placeholder="&lt;div class=&quot;p-main__form&quot;&gt; ..."></textarea>

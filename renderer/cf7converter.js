@@ -588,12 +588,54 @@
     // ----------------------------------------------------------------
     // Navegación / eventos
     // ----------------------------------------------------------------
-    // Mostrar/ocultar opciones de Multi-Step según el plugin
+    // Confirm Plus no navega al enviar: el salto a la página de complete se hace
+    // con este JS en el tema. Se muestra como snippet para copiar, no se exporta
+    // en el JSON (el plugin solo crea los forms, no toca el tema).
+    function cpRedirectCode(url) {
+        const path = (url || "/complete").trim() || "/complete";
+        return `document.addEventListener("DOMContentLoaded", () => {
+  // Contact Form 7 の「完全な送信成功」イベントだけを確実にキャッチ
+  document.addEventListener(
+    "wpcf7mailsent",
+    (event) => {
+      // 他の不調による多重イベントの暴発を防止
+      event.preventDefault();
+
+      // ${path} に遷移
+      window.location.href = "${path}";
+    },
+    false,
+  );
+});
+`;
+    }
+
+    const cpRedirect      = document.getElementById("cf7CpRedirect");
+    const cpRedirectBlock = document.getElementById("cf7CpRedirectBlock");
+    const cpRedirectUrl   = document.getElementById("cf7CpRedirectUrl");
+    const cpRedirectCodeEl = document.getElementById("cf7CpRedirectCode");
+
+    function syncCpRedirect() {
+        if (!cpRedirect) return;
+        cpRedirectBlock.classList.toggle("hidden", !cpRedirect.checked);
+        if (cpRedirect.checked) {
+            cpRedirectCodeEl.value = cpRedirectCode(cpRedirectUrl.value);
+        }
+    }
+    if (cpRedirect) {
+        cpRedirect.addEventListener("change", syncCpRedirect);
+        cpRedirectUrl.addEventListener("input", syncCpRedirect);
+    }
+
+    // Mostrar/ocultar opciones según el plugin
     const multistepOpts = document.getElementById("cf7MultistepOpts");
+    const confirmplusOpts = document.getElementById("cf7ConfirmplusOpts");
     function syncPluginUi() {
         const sel = document.querySelector('input[name="cf7Plugin"]:checked');
         state.plugin = sel ? sel.value : "multistep";
         if (multistepOpts) multistepOpts.classList.toggle("hidden", state.plugin !== "multistep");
+        if (confirmplusOpts) confirmplusOpts.classList.toggle("hidden", state.plugin !== "confirmplus");
+        syncCpRedirect();
     }
     document.querySelectorAll('input[name="cf7Plugin"]').forEach(r =>
         r.addEventListener("change", syncPluginUi));
