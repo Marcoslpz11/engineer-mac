@@ -219,7 +219,12 @@ function engineer_content_sideload( $src, $post_id, $dir ) {
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 
-	$filename = basename( parse_url( $src, PHP_URL_PATH ) ?: $src );
+	$filename = urldecode( basename( parse_url( $src, PHP_URL_PATH ) ?: $src ) );
+
+	// El título del adjunto se pasa explícitamente: con '' WordPress lo deja
+	// VACÍO (media_handle_sideload hace `if ( isset( $desc ) ) $title = $desc;`,
+	// y '' está isset), y con null dependería del nombre del archivo temporal.
+	$title = pathinfo( $filename, PATHINFO_FILENAME );
 
 	$found = get_posts( array(
 		'post_type'      => 'attachment',
@@ -242,12 +247,12 @@ function engineer_content_sideload( $src, $post_id, $dir ) {
 		$tmp = wp_tempnam( $filename );
 		copy( $path, $tmp );
 		$file = array( 'name' => $filename, 'tmp_name' => $tmp );
-		$attachment_id = media_handle_sideload( $file, $post_id, '', array( 'test_form' => false ) );
+		$attachment_id = media_handle_sideload( $file, $post_id, $title, array( 'test_form' => false ) );
 		if ( is_wp_error( $attachment_id ) && file_exists( $tmp ) ) {
 			@unlink( $tmp );
 		}
 	} else {
-		$attachment_id = media_sideload_image( $src, $post_id, '', 'id' );
+		$attachment_id = media_sideload_image( $src, $post_id, $title, 'id' );
 	}
 
 	if ( ! is_wp_error( $attachment_id ) ) {

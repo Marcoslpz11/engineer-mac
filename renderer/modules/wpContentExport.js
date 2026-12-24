@@ -153,7 +153,9 @@ async function exportContent({ postType, items, destPath, bundleImages = "auto" 
     const used = new Set();
     for (const url of imageUrls) {
         let base = decodeURIComponent(path.basename(new URL(url, "http://x").pathname)) || "image";
-        base = base.replace(/[^\w.\-]/g, "_");
+        // Solo se quitan los caracteres que no valen en una ruta: \w es ASCII,
+        // y con él un nombre en japonés se convertiría en guiones bajos.
+        base = base.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").trim() || "image";
         let name = base, n = 2;
         while (used.has(name)) {
             const ext = path.extname(base);
