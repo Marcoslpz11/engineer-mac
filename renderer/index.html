@@ -99,6 +99,7 @@
     <div class="subTabs">
       <button class="subTabButton active" data-subtab="wpTab"      data-i18n="tab.wp">WP Convert</button>
       <button class="subTabButton"        data-subtab="wpThemeTab" data-i18n="tab.wpTheme">WP Theme</button>
+      <button class="subTabButton"        data-subtab="wpContentTab" data-i18n="tab.wpContent">WP Content</button>
     </div>
 
     <div class="subTabContent active" id="wpTab">
@@ -147,6 +148,50 @@
           <button id="wpThemeCreateBtn" data-i18n="wpTheme.createBtn">Generar tema WP</button>
         </div>
         <p id="wpThemeStatus"></p>
+      </div>
+    </div>
+
+    <div class="subTabContent" id="wpContentTab">
+      <h1 data-i18n="wpContent.title">Copiar contenido a WordPress</h1>
+      <p data-i18n="wpContent.desc">Lee los campos ACF de una plantilla del tema y extrae sus valores de las páginas estáticas. Genera el archivo que se sube al plugin.</p>
+      <div class="template-form">
+        <div class="form-group">
+          <span class="form-label" data-i18n="wpContent.template">Plantilla del tema (ej: single-member.php)</span>
+          <div class="folder-select-row">
+            <button id="wpcSelectTemplate" data-i18n="wpTheme.selectFolder">Seleccionar</button>
+            <span id="wpcTemplatePath" class="path-display"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label" data-i18n="wpContent.sources">Otras páginas donde aparece el post (一覧, TOP, 関連...)</span>
+          <p class="form-hint" data-i18n="wpContent.sourcesHint">Opcional: aporta los campos que solo existen en esas páginas. Cada fila es una plantilla de tarjeta y la URL donde se usa. Si dejas las URLs de arriba vacías, cada tarjeta se convierte en un post.</p>
+          <div id="wpcSourceList" class="wpc-source-list"></div>
+          <button id="wpcAddSource" class="btn-secondary" type="button" data-i18n="wpContent.addSource">+ Añadir página</button>
+        </div>
+        <div class="form-group">
+          <span class="form-label" data-i18n="wpContent.postType">Post type de destino</span>
+          <input type="text" id="wpcPostType" placeholder="member">
+        </div>
+        <div class="form-group">
+          <span class="form-label" data-i18n="wpContent.urls">URLs de las páginas estáticas</span>
+          <p class="form-hint" data-i18n="wpContent.urlsHint">Una por línea.</p>
+          <textarea id="wpcUrls" rows="4" placeholder="https://example.test/member/01.html"></textarea>
+        </div>
+        <div class="form-group">
+          <span class="form-label" data-i18n="wpContent.images">Imágenes</span>
+          <select id="wpcBundle">
+            <option value="auto" data-i18n="wpContent.imgAuto">Automático (ZIP solo si no son públicas)</option>
+            <option value="url" data-i18n="wpContent.imgUrl">Siempre por URL (las descarga WordPress)</option>
+            <option value="always" data-i18n="wpContent.imgZip">Siempre en ZIP</option>
+          </select>
+        </div>
+        <div>
+          <button id="wpcExtractBtn" data-i18n="wpContent.extractBtn">Extraer contenido</button>
+          <button id="wpcExportBtn" data-i18n="wpContent.exportBtn">Exportar archivo</button>
+          <button id="wpcPluginBtn" class="btn-secondary" data-i18n="wpContent.pluginBtn">Descargar plugin de WordPress</button>
+        </div>
+        <p id="wpcStatus"></p>
+        <div id="wpcPreview"></div>
       </div>
     </div>
   </div>
@@ -330,5 +375,7 @@
   <script src="i18n.js"></script>
   <script src="renderer.js"></script>
   <script src="cf7converter.js"></script>
+  <script src="wpContentExtract.js"></script>
+  <script src="wpContent.js"></script>
 </body>
 </html>

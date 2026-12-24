@@ -314,6 +314,162 @@ body .bg-shape3 {
 	box-shadow: none;
   }
 
+  /* === WP Content: lista de páginas extra === */
+  .wpc-source-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 6px;
+  }
+
+  .wpc-source-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border: 1px solid #dce6f0;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.6);
+  }
+
+  .wpc-source-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+  }
+
+  .wpc-source-row .wpc-source-template {
+	flex: 0 0 auto;
+	margin: 0 !important;
+	white-space: nowrap;
+  }
+
+  /* El nombre del archivo ocupa el hueco que queda, y empuja la ✕ al extremo */
+  .wpc-source-row .wpc-source-path {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 12px;
+	font-weight: 600;
+	color: #1b5e8c;
+  }
+
+  .wpc-source-row .wpc-source-path.is-empty {
+	font-weight: 400;
+	font-style: italic;
+	color: #9ab0c8;
+  }
+
+  .wpc-source-row .wpc-source-remove {
+	flex: 0 0 auto;
+  }
+
+  .wpc-source-row .wpc-source-url {
+	width: 100%;
+  }
+
+  /* === WP Content: vista de revisión === */
+  .tabContent textarea,
+  .tabContent select {
+	padding: 7px 12px;
+	border: 1px solid #cdd9e5;
+	border-radius: 4px;
+	font-size: 13px;
+	font-family: inherit;
+	color: #1a2333;
+	background: #fff;
+	width: 100%;
+	box-sizing: border-box;
+  }
+
+  #wpcPreview {
+	margin-top: 14px;
+	max-height: 460px;
+	overflow-y: auto;
+  }
+
+  .wpc-item {
+	margin-bottom: 14px;
+	padding: 14px 16px;
+	border: 1px solid #dce6f0;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.75);
+  }
+
+  .wpc-item h3 {
+	margin: 0 0 10px;
+	font-size: 14px;
+	color: #1b5e8c;
+  }
+
+  .wpc-item h3 small {
+	display: block;
+	margin-top: 2px;
+	font-size: 11px;
+	font-weight: 400;
+	color: #8da2b8;
+  }
+
+  .wpc-thumb {
+	margin: 0 0 8px;
+	font-size: 11px;
+	color: #5b7391;
+	word-break: break-all;
+  }
+
+  .wpc-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+  }
+
+  .wpc-table th {
+	width: 150px;
+	padding: 5px 8px 5px 0;
+	border-bottom: 1px solid #eef3f8;
+	text-align: left;
+	vertical-align: top;
+	font-weight: 600;
+	color: #44607e;
+	word-break: break-all;
+  }
+
+  .wpc-table td {
+	padding: 5px 0;
+	border-bottom: 1px solid #eef3f8;
+	vertical-align: top;
+	color: #1a2333;
+  }
+
+  .wpc-rows {
+	margin: 0;
+	padding-left: 18px;
+  }
+
+  .wpc-rows li {
+	margin-bottom: 4px;
+  }
+
+  .wpc-sub {
+	display: block;
+  }
+
+  .wpc-sub b {
+	color: #44607e;
+	font-weight: 600;
+  }
+
+  .wpc-empty {
+	margin: 10px 0 0;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #fff6e5;
+	color: #8a6420;
+	font-size: 11px;
+  }
+
   /* === Drop zone (arrastrar y soltar) === */
   .dropZone {
 	display: flex;

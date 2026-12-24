@@ -46,8 +46,10 @@ jobs:
         run: |
           cd wp-plugin
           zip -r ../engineer-cf7-importer.zip engineer-cf7-importer -x "*.DS_Store"
+          zip -r ../engineer-content-importer.zip engineer-content-importer -x "*.DS_Store"
           cd ..
           gh release upload "$GITHUB_REF_NAME" engineer-cf7-importer.zip --clobber
+          gh release upload "$GITHUB_REF_NAME" engineer-content-importer.zip --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

@@ -47,6 +47,55 @@ Zona `#webpDropZone` en la pestaña WebP: acepta imágenes sueltas y carpetas (l
   ventana al archivo. Los hijos de la zona llevan `pointer-events: none` (si no, `dragleave`
   salta al pasar el cursor por encima del texto).
 
+## WP Content — sitio estático → posts (hecho)
+Sub-pestaña "WP Content" en el grupo WordPress (`renderer/wpContent.js` = UI,
+`renderer/wpContentExtract.js` = extracción pura sobre un `Document`). Copia posts de un
+sitio estático a WP con campos ACF, repeaters e imágenes.
+- **El mapa selector → campo se deriva de la plantilla del tema**, no se escribe a mano:
+  `renderer/modules/wpTemplateMap.js` recorre el PHP+HTML a la vez manteniendo la pila de
+  elementos abiertos y la de `have_rows`, y de `the_field`/`the_sub_field` saca
+  `{name, selector, kind}`. El selector es la **ruta** de clases (`.p-memberMv__info
+  .p-memberMv__dept`), no solo la clase interna: `.c-label` aparece en varios sitios.
+  - Literales pegados al campo (`<?php the_field('year') ?>年入社`) se guardan en
+    `before`/`after` y se recortan al extraer.
+  - Dos campos en el mismo elemento (`department` / `job` separados por `/` dentro de un
+    `if`) se marcan como `split` y el texto se parte por el separador.
+- Extracción en el renderer con `DOMParser`; `<br>` → `\n` (ACF los vuelve a `<br>` con
+  `new_lines`). Las URLs se absolutizan contra la de la página.
+- **Campos que solo están en otras páginas** (一覧 / TOP / 関連…): lista de filas
+  «plantilla de tarjeta + URL», con botón de añadir (`#wpcSourceList`). La misma
+  `card-*.php` se reutiliza en varias páginas, por eso la plantilla va por fila y los mapas
+  se cachean por ruta en `cardMaps`. Se parsea con `{ card: true }`: el primer elemento con
+  clase es el contenedor de tarjeta (`.c-memberCard`) y los selectores se rebasan para
+  buscarlos dentro de cada tarjeta. `the_permalink()` da el enlace al single, que es cómo se
+  empareja cada tarjeta con su post (ojo: antes el parser lo confundía con el título).
+  - con URLs de singles → la tarjeta **completa** los campos que falten (el single manda: no
+    se pisa un valor ya extraído). Las tarjetas sin post pedido NO crean nada, pero se
+    cuentan y se avisa, por si faltaba una URL en la lista.
+  - sin URLs de singles → **cada tarjeta es un post** (post types sin `single-*.php`, como
+    `works` en el DAIO).
+  - un mismo post en varias páginas no se duplica: se empareja por `source_url` y el primer
+    valor que llega gana.
+- Grupos `split` (department / job): si el separador no aparece porque el segundo campo está
+  vacío, el texto es del primero y el resto quedan vacíos; si aparece de más, el sobrante va
+  al último campo. No asignar el texto entero a todos (bug corregido).
+- **La revisión en pantalla antes de exportar no es opcional**: el markup condicional, los
+  repeaters anidados y las clases repetidas se escapan. Avisa de los campos vacíos.
+- Export: JSON, o **ZIP** (`content.json` + `images/`) si las imágenes no son alcanzables
+  por HTTP desde el servidor (localhost/.test/IP privada). El ZIP se escribe a mano en
+  `wpContentExport.js` (solo "stored", sin dependencias; las imágenes ya van comprimidas).
+- Plugin: `wp-plugin/engineer-content-importer/` (independiente del de CF7), menú
+  **ツール → Engineer コンテンツ取込**. Usa `update_field()`, así que ACF monta los repeaters:
+  las *field keys* de §2 del doc de referencia NO hacen falta por esta vía.
+  - Idempotencia por `_engineer_source_url`: reimportar **actualiza**, no duplica. Los
+    adjuntos se reutilizan por `_engineer_source_file`.
+  - Opción "下書きとして取り込む" para revisar antes de publicar.
+- Si cambia el formato, subir `EXPORT_VERSION` (`wpContentExport.js`) y
+  `ENGINEER_CONTENT_VERSION` (plugin) a la vez.
+- Doc de referencia de las vías posibles (REST, WXR, WP-CLI…):
+  `案件/DAIO採用サイト/テーマ/daio-recruit-theme/docs/wp-content-seeding.md`.
+- Hay PHP para linter en `/Applications/MAMP/bin/php/php7.4.2/bin/php` (`php -l`).
+
 ## Reporte de errores (pestaña エラー報告)
 La app envía el reporte a un **Cloudflare Worker** (`error-report-worker/`) que crea un
 **issue** en el repo (label `error-report`). El token de GitHub vive en el Worker, no en la

@@ -20,6 +20,12 @@ contextBridge.exposeInMainWorld("electronAPI", {
     saveJsonFile: (defaultName, content) => ipcRenderer.invoke("save-json-file", { defaultName, content }),
     openPluginDownload: () => ipcRenderer.invoke("open-plugin-download"),
 
+    // WP Content
+    parseWpTemplate: (filePath, options) => ipcRenderer.invoke("parse-wp-template", filePath, options),
+    fetchPage: (url) => ipcRenderer.invoke("fetch-page", url),
+    exportWpContent: (options) => ipcRenderer.invoke("export-wp-content", options),
+    openContentPluginDownload: () => ipcRenderer.invoke("open-content-plugin-download"),
+
     // Ruta real de un archivo soltado en la ventana (drag & drop).
     // Electron >= 32 eliminó File.path; webUtils es la vía oficial y solo
     // existe desde la 29, de ahí el fallback.

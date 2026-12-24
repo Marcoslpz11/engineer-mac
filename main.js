@@ -6,6 +6,7 @@ const https = require("https");
 
 // El CI adjunta el zip del plugin de WordPress a cada release; "latest" apunta a la última publicada.
 const PLUGIN_DOWNLOAD_URL = "https://github.com/Marcoslpz11/engineer-mac/releases/latest/download/engineer-cf7-importer.zip";
+const CONTENT_PLUGIN_DOWNLOAD_URL = "https://github.com/Marcoslpz11/engineer-mac/releases/latest/download/engineer-content-importer.zip";
 
 // Endpoint del Worker de Cloudflare que crea los issues en GitHub.
 // Se rellena con la URL del Worker tras desplegarlo. Vacío = solo log local.
@@ -24,6 +25,8 @@ const { minifyFiles } = require(path.join(__dirname, "renderer", "modules", "min
 const { convertToWp } = require(path.join(__dirname, "renderer", "modules", "wpConvert.js"));
 const { createTemplate } = require(path.join(__dirname, "renderer", "modules", "templateCreator.js"));
 const { createWpTheme }  = require(path.join(__dirname, "renderer", "modules", "wpThemeCreator.js"));
+const { parseTemplate } = require(path.join(__dirname, "renderer", "modules", "wpTemplateMap.js"));
+const { exportContent, fetchPage } = require(path.join(__dirname, "renderer", "modules", "wpContentExport.js"));
 
 const TEMPLATE_SRC = app.isPackaged
 	? path.join(process.resourcesPath, "template", "template_code")
@@ -247,6 +250,7 @@ ipcMain.handle("select-files-or-folder", async (_event, type) => {
 	const fileOnlyTypes = {
 		minify:   { filters: [{ name: "CSS / SCSS / JS", extensions: ["css", "scss", "js"] }] },
 		beautify: { filters: [{ name: "JS / CSS", extensions: ["js", "css"] }] },
+		phpTemplate: { filters: [{ name: "PHP", extensions: ["php"] }] },
 	};
 
 	const config = fileOnlyTypes[type];
@@ -441,6 +445,52 @@ ipcMain.handle("save-json-file", async (_event, { defaultName, content }) => {
 });
 
 ipcMain.handle("open-plugin-download", () => shell.openExternal(PLUGIN_DOWNLOAD_URL));
+ipcMain.handle("open-content-plugin-download", () => shell.openExternal(CONTENT_PLUGIN_DOWNLOAD_URL));
+
+// ========================
+// WP Content (sitio estático -> posts)
+// ========================
+
+// Deriva el mapa de campos ACF leyendo una plantilla del tema
+ipcMain.handle("parse-wp-template", async (_event, filePath, options) => {
+	try {
+		const source = await fs.promises.readFile(filePath, "utf-8");
+		return { map: parseTemplate(source, options || {}), file: path.basename(filePath) };
+	} catch (err) {
+		console.error("Error parse-wp-template:", err);
+		return { error: err.message };
+	}
+});
+
+// Descarga el HTML de la página estática (desde el main: sin CORS)
+ipcMain.handle("fetch-page", async (_event, url) => {
+	try {
+		return await fetchPage(url);
+	} catch (err) {
+		console.error("Error fetch-page:", err);
+		return { error: err.message };
+	}
+});
+
+ipcMain.handle("export-wp-content", async (_event, { postType, items, bundleImages }) => {
+	try {
+		const zip = bundleImages === "always";
+		const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+			defaultPath: `${postType || "content"}-content.${zip ? "zip" : "json"}`,
+			filters: zip
+				? [{ name: "ZIP", extensions: ["zip"] }]
+				: [{ name: "JSON / ZIP", extensions: ["json", "zip"] }],
+		});
+		if (canceled || !filePath) return null;
+
+		// La extensión elegida manda sobre el modo automático
+		const mode = /\.zip$/i.test(filePath) ? "always" : (bundleImages || "auto");
+		return await exportContent({ postType, items, destPath: filePath, bundleImages: mode });
+	} catch (err) {
+		console.error("Error export-wp-content:", err);
+		return { error: err.message };
+	}
+});
 
 ipcMain.handle("download-minified", async (_event, files) => {
 	try {
