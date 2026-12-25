@@ -148,6 +148,8 @@ release de la app, no del plugin.
   `{label}：[tag]` (address `〒[zip] [addr]`, textarea con el tag en la línea siguiente).
   ファイル添付 = campo "File attachments" de CF7 con los `[file-NN]`. Textos según tipo
   お問い合わせ / エントリー (`MAIL_TEXTS` en cf7converter.js).
+  Al final del cuerpo del mail **a la empresa** (no en el de respuesta automática) van
+  `IPアドレス: [_remote_ip]` y `ブラウザ: [_user_agent]` (`MAIL_META_LINES`).
 - Plugin: página bajo el menú de CF7 → subir JSON → crea forms (si el título ya existe,
   crea otro y avisa) → muestra un snippet `do_shortcode` por form con `html_class="h-adr"`.
 - CI: el job `release-mac` comprime `wp-plugin/` y lo sube a la release (`gh release upload`).

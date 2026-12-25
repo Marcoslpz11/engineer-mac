@@ -146,6 +146,10 @@
     };
     const MAIL_REPLY_SECOND_LINE = "担当にて確認の上、折り返しご連絡差し上げますので、今しばらくお待ちください。";
 
+    // Solo en el mail a la empresa, al final del cuerpo. En el de respuesta
+    // automática al usuario no van.
+    const MAIL_META_LINES = "IPアドレス: [_remote_ip]\nブラウザ: [_user_agent]";
+
     // --- Estado ---
     let state = {
         originalHtml: "",
@@ -462,7 +466,7 @@
             sender: MAIL_SENDER,
             subject: `${formName}｜[_site_title]`,
             additional_headers: "Reply-To: [your-email]",
-            body: `${texts.adminIntro(formName)}\n\n${fieldLines}`,
+            body: `${texts.adminIntro(formName)}\n\n${fieldLines}\n\n${MAIL_META_LINES}`,
             attachments,
         };
         const mail2 = {
