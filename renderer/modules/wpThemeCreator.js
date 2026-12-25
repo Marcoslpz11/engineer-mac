@@ -406,37 +406,6 @@ add_action('template_redirect', function () {
   }
 });
 
-// WebP アップロード許可（メディアライブラリで .webp を使用可能にする）
-function custom_mime_types( $mimes ) {
-  $mimes['webp'] = 'image/webp';
-  return $mimes;
-}
-add_filter( 'upload_mimes', 'custom_mime_types' );
-
-/*
-// 以下は .htaccess 用の WebP 配信設定です（PHPではないのでコメント化しています）。
-// 実際には functions.php ではなく .htaccess に、コメントを外して貼り付けてください。
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-
-  # 1. ブラウザが WebP に対応しているか確認
-  RewriteCond %{HTTP_ACCEPT} image/webp
-
-  # 2. リクエストされた画像の拡張子を .webp に差し替えたファイルが存在するか確認
-  # 例: /images/test.jpg -> /images/test.webp
-  RewriteCond %{REQUEST_FILENAME} \\.(jpe?g|png)$ [NC]
-  RewriteCond %{REQUEST_FILENAME} ^(.*)\\.(jpe?g|png)$ [NC]
-  RewriteCond %1.webp -f
-
-  # 3. .webp ファイルへ内部リダイレクト
-  RewriteRule \\.(jpe?g|png)$ %1.webp [T=image/webp,E=accept:1,L]
-</IfModule>
-
-<IfModule mod_mime.c>
-  AddType image/webp .webp
-</IfModule>
-*/
-
 //----------セキュリティ関連の記述----------//
 /**
  * REST APIのユーザーエンドポイントを非ログインユーザーから隠す
